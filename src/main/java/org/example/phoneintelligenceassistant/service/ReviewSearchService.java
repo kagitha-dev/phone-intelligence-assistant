@@ -1,0 +1,85 @@
+package org.example.phoneintelligenceassistant.service;
+
+import dev.langchain4j.data.embedding.Embedding;
+import dev.langchain4j.data.segment.TextSegment;
+import dev.langchain4j.model.embedding.EmbeddingModel;
+import dev.langchain4j.store.embedding.EmbeddingMatch;
+import dev.langchain4j.store.embedding.EmbeddingSearchRequest;
+import dev.langchain4j.store.embedding.EmbeddingStore;
+import jakarta.annotation.PostConstruct;
+import org.example.phoneintelligenceassistant.model.Review;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.core.io.Resource;
+import org.springframework.stereotype.Service;
+import tools.jackson.databind.json.JsonMapper;
+
+import java.util.Arrays;
+import java.util.List;
+
+@Service
+public class ReviewSearchService {
+
+    private final EmbeddingModel embeddingModel;
+
+    private final EmbeddingStore<TextSegment> embeddingStore;
+
+    private final JsonMapper jsonMapper;
+
+    private final Resource resource;
+
+
+    public ReviewSearchService(EmbeddingModel embeddingModel, EmbeddingStore<TextSegment> embeddingStore,
+                               JsonMapper jsonMapper,
+                               @Value("classpath:reviews.json") Resource resource) {
+
+        this.embeddingModel = embeddingModel;
+        this.embeddingStore = embeddingStore;
+        this.jsonMapper = jsonMapper;
+        this.resource = resource;
+
+    }
+
+    @PostConstruct
+    public void storeReviews() throws Exception {
+
+        Review[] reviewsList = jsonMapper.readValue(resource.getInputStream(), Review[].class);
+
+        List<TextSegment> textSegments = Arrays.stream(reviewsList).map(review -> TextSegment.from(review.text())).toList();
+
+        List<TextSegment> prefixedSegments = textSegments.stream().map(segment -> TextSegment.from("search_document: " + segment.text())).toList();
+
+        System.out.println("Converting segments into Embeddings");
+
+        int batch_size = 100;
+        for (int i = 0; i < prefixedSegments.size(); i+=batch_size) {
+            int end = Math.min(i+batch_size, prefixedSegments.size());
+
+            System.out.println("Starting batch " + i);
+            List<Embedding> embeddings = embeddingModel.embedAll(prefixedSegments.subList(i, end)).content();
+
+            embeddingStore.addAll(embeddings, textSegments.subList(i , end));
+        }
+
+        System.out.println("Stored to embedding store" + textSegments.size());
+
+    }
+
+    public List<String> searchReviews(String query) {
+
+        Embedding embedding = embeddingModel.embed("search_query: " + query).content();
+
+        EmbeddingSearchRequest searchRequest = EmbeddingSearchRequest.builder()
+                .queryEmbedding(embedding)
+                .maxResults(10)
+                .build();
+
+        List<String> topMatchedReviews = embeddingStore.search(searchRequest).matches().stream()
+                .map(embeddingMatch -> embeddingMatch.embedded().text())
+                .toList();
+
+        System.out.println(topMatchedReviews.toString());
+
+        return topMatchedReviews;
+    }
+
+}

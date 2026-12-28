@@ -26,7 +26,7 @@ public interface ReviewAnalyst {
     @UserMessage("""
                 Question: {{question}}
                """)
-    String ask(@MemoryId String userId, @V("question") String question, @V("reviews") String reviews);
+    String ask(@MemoryId String userId, @V("question") String question, @V("reviews") List<String> reviews);
 
 
 
