@@ -6,6 +6,7 @@ import dev.langchain4j.model.embedding.EmbeddingModel;
 import dev.langchain4j.store.embedding.EmbeddingMatch;
 import dev.langchain4j.store.embedding.EmbeddingSearchRequest;
 import dev.langchain4j.store.embedding.EmbeddingStore;
+import io.qdrant.client.QdrantClient;
 import jakarta.annotation.PostConstruct;
 import org.example.phoneintelligenceassistant.model.Review;
 import org.springframework.beans.factory.annotation.Value;
@@ -27,13 +28,16 @@ public class ReviewSearchService {
 
     private final Resource resource;
 
+    private QdrantClient qdrantClient;
 
     public ReviewSearchService(EmbeddingModel embeddingModel, EmbeddingStore<TextSegment> embeddingStore,
+                               QdrantClient qdrantClient,
                                JsonMapper jsonMapper,
                                @Value("classpath:reviews.json") Resource resource) {
 
         this.embeddingModel = embeddingModel;
         this.embeddingStore = embeddingStore;
+        this.qdrantClient = qdrantClient;
         this.jsonMapper = jsonMapper;
         this.resource = resource;
 
@@ -43,6 +47,15 @@ public class ReviewSearchService {
     public void storeReviews() throws Exception {
 
         Review[] reviewsList = jsonMapper.readValue(resource.getInputStream(), Review[].class);
+
+        long reviewsSize = qdrantClient.countAsync("phone-reviews").get();
+
+        if (reviewsSize >= reviewsList.length) {
+            System.out.println("Already stored");
+            return;
+        }
+
+        List<String> ids = Arrays.stream(reviewsList).map(review -> String.valueOf(review.id())).toList();
 
         List<TextSegment> textSegments = Arrays.stream(reviewsList).map(review -> TextSegment.from(review.text())).toList();
 
@@ -57,7 +70,7 @@ public class ReviewSearchService {
             System.out.println("Starting batch " + i);
             List<Embedding> embeddings = embeddingModel.embedAll(prefixedSegments.subList(i, end)).content();
 
-            embeddingStore.addAll(embeddings, textSegments.subList(i , end));
+            embeddingStore.addAll(ids.subList(i, end), embeddings, textSegments.subList(i , end));
         }
 
         System.out.println("Stored to embedding store" + textSegments.size());
