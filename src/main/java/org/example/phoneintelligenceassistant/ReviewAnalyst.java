@@ -17,6 +17,8 @@ import java.util.List;
                 provide in below format
                 Summary: answer to the question
 
+                For any questions that user asked about average of ratings for all reviews, count of reviews by rating then MUST use tools
+                
                 NOTE: IF ANY QUESTION NOT RELATED TO THE PHONE OR REVIEWS, THEN SAY 'PLEASE ASK ABOUT PHONE REVIEWS'
                 
                 Reviews: {{reviews}}
