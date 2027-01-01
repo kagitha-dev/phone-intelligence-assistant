@@ -9,15 +9,20 @@ import org.springframework.stereotype.Component;
 import tools.jackson.databind.json.JsonMapper;
 
 import java.util.Arrays;
+import java.util.List;
 
 @Component
 public class ReviewTools {
 
-    Review[] reviews;
+    private final Review[] reviews;
+
+    private final ReviewSearchService searchService;
 
     public ReviewTools(JsonMapper jsonMapper,
-                       @Value("classpath:reviews.json")Resource resource) throws Exception {
+                       @Value("classpath:reviews.json") Resource resource,
+                       ReviewSearchService searchService) throws Exception {
         reviews = jsonMapper.readValue(resource.getInputStream(), Review[].class);
+        this.searchService = searchService;
     }
 
     @Tool("Returns average of rating for all reviews")
@@ -39,6 +44,27 @@ public class ReviewTools {
         }
 
         return Arrays.stream(reviews).filter(review -> review.rating() == rating).count();
+    }
+
+    @Tool("Finds the 10 reviews closest in meaning to a topic")
+    public List<String> searchReviews(@P("topic, like: battery at night") String topic) {
+        System.out.println("Searching reviews about " + topic);
+        return searchService.findClosest(topic, 10).stream()
+                .map(match -> match.embedded().text())
+                .toList();
+    }
+
+    @Tool("Average rating given by the 100 reviews closest to a topic")
+    public double averageRatingFor(@P("topic, like: gaming heat") String topic) {
+        System.out.println("Getting average rating for reviews about " + topic);
+        return searchService.findClosest(topic, 100).stream()
+                .mapToInt(match -> ratingOf(match.embeddingId()))
+                .average().orElse(0);
+    }
+
+    // Review 1 is at place 0 in the array.
+    private int ratingOf(String id) {
+        return reviews[Integer.parseInt(id) - 1].rating();
     }
 
 }

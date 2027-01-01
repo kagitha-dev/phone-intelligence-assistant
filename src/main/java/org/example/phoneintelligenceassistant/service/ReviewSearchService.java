@@ -79,20 +79,26 @@ public class ReviewSearchService {
 
     public List<String> searchReviews(String query) {
 
-        Embedding embedding = embeddingModel.embed("search_query: " + query).content();
-
-        EmbeddingSearchRequest searchRequest = EmbeddingSearchRequest.builder()
-                .queryEmbedding(embedding)
-                .maxResults(10)
-                .build();
-
-        List<String> topMatchedReviews = embeddingStore.search(searchRequest).matches().stream()
+        List<String> topMatchedReviews = findClosest(query, 10).stream()
                 .map(embeddingMatch -> embeddingMatch.embedded().text())
                 .toList();
 
-        System.out.println(topMatchedReviews.toString());
+        System.out.println(topMatchedReviews);
 
         return topMatchedReviews;
+    }
+
+    /** Gives back the matches with their ids, so that the caller can find the rating too. */
+    public List<EmbeddingMatch<TextSegment>> findClosest(String topic, int count) {
+
+        Embedding embedding = embeddingModel.embed("search_query: " + topic).content();
+
+        EmbeddingSearchRequest searchRequest = EmbeddingSearchRequest.builder()
+                .queryEmbedding(embedding)
+                .maxResults(count)
+                .build();
+
+        return embeddingStore.search(searchRequest).matches();
     }
 
 }
