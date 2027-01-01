@@ -28,6 +28,8 @@
     </scm>
     <properties>
         <java.version>21</java.version>
+        <!-- Tests with @Tag("ai") need Ollama and Qdrant. Run them with: mvnw test -Pai -->
+        <excludedGroups>ai</excludedGroups>
     </properties>
     <dependencies>
         <dependency>
@@ -67,6 +69,16 @@
         </dependency>
 
     </dependencies>
+
+    <profiles>
+        <profile>
+            <id>ai</id>
+            <properties>
+                <groups>ai</groups>
+                <excludedGroups>none</excludedGroups>
+            </properties>
+        </profile>
+    </profiles>
 
     <build>
         <plugins>

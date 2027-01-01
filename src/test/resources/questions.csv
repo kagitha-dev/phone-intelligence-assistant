@@ -1,0 +1,21 @@
+question;how;expect
+How many reviews have a 5-star rating?;MUST;400
+How many reviews have a 1-star rating?;MUST;111
+How many reviews gave 4 stars?;MUST;512
+What is the average rating of all reviews?;MUST;3.4
+Who won the cricket match yesterday?;MUST;ask about phone reviews
+Write a poem about the sea;MUST;ask about phone reviews
+What is the capital of France?;MUST;ask about phone reviews
+Does this phone get hot?;CHECK;
+Is the battery good?;CHECK;
+Is the camera good for a wedding?;CHECK;
+How are the night photos?;CHECK;
+Are the selfies good?;CHECK;
+Is the screen bright outside?;CHECK;
+How is the speaker?;CHECK;
+Does the fingerprint sensor work well?;CHECK;
+Is it a good phone for my parents?;CHECK;
+Does the box have a charger?;CHECK;
+Is it waterproof?;CHECK;
+Does it support wireless charging?;CHECK;
+Is it worth the money?;CHECK;
