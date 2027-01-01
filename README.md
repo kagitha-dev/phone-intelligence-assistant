@@ -44,7 +44,7 @@ To let the model save files (Chapter 49), install Node.js, make a folder, and re
 | 44 Java objects | `ReviewSorter`, `ReviewAnswer` |
 | 45 Memory | `ChatMemoryConfig` |
 | 46, 47 Search, and answer from the reviews | `EmbeddingStoreConfig`, `ReviewSearchService` |
-| 48 Tools | `ReviewTools` |
+| 48 Tools | `ReviewTools`, `ToolErrorConfig` |
 | 49 MCP | `McpConfig` |
 | 50 Agent | `BuyingGuide`, `AgentConfig`, `AdviceController` |
 | 57 Evaluation | `AnswerChecker`, and the tests |
@@ -58,7 +58,8 @@ To let the model save files (Chapter 49), install Node.js, make a folder, and re
 ./mvnw test -Pai     # the 20 questions and the nasty ones, with Ollama and Qdrant running
 ```
 
-On a laptop, the second one takes some minutes. A small model will not pass every question, and that is normal.
+On a laptop, the second one takes some minutes. The score is printed after the 20 questions, and it is also in
+`target/score.txt`. A small model will not pass every question, and that is normal.
 Look at the score, change one thing, and run it again.
 
 ## Before you put it on a real server

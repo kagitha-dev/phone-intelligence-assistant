@@ -1,5 +1,6 @@
 package org.example.phoneintelligenceassistant;
 
+import dev.langchain4j.exception.ToolErrorVisibleToLlmException;
 import org.example.phoneintelligenceassistant.service.ReviewTools;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -32,7 +33,7 @@ class ReviewToolsTest {
 
     @Test
     void refusesSevenStars() {
-        assertThrows(IllegalArgumentException.class, () -> tools.getReviewsCountByRating(7));
+        assertThrows(ToolErrorVisibleToLlmException.class, () -> tools.getReviewsCountByRating(7));
     }
 
 }

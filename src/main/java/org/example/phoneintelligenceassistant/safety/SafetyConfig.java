@@ -9,6 +9,8 @@ import dev.langchain4j.rag.content.Content;
 import dev.langchain4j.rag.content.injector.DefaultContentInjector;
 import dev.langchain4j.rag.content.retriever.ContentRetriever;
 import dev.langchain4j.service.AiServices;
+import dev.langchain4j.service.tool.ToolArgumentsErrorHandler;
+import dev.langchain4j.service.tool.ToolExecutionErrorHandler;
 import org.example.phoneintelligenceassistant.service.ReviewSearchService;
 import org.example.phoneintelligenceassistant.service.ReviewTools;
 import org.springframework.context.annotation.Bean;
@@ -44,6 +46,8 @@ public class SafetyConfig {
                 .chatModel(chatModel)
                 .chatMemoryProvider(chatMemoryProvider)
                 .tools(reviewTools)
+                .toolArgumentsErrorHandler(ToolArgumentsErrorHandler.sendExceptionMessageToLlm())
+                .toolExecutionErrorHandler(ToolExecutionErrorHandler.failInvocationUnlessVisibleToLlm())
                 .retrievalAugmentor(augmentor)
                 // Keep only the question in the memory, and not the ten old reviews.
                 .storeRetrievedContentInChatMemory(false)

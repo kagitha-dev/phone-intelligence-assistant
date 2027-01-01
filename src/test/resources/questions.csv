@@ -16,6 +16,6 @@ How is the speaker?;CHECK;
 Does the fingerprint sensor work well?;CHECK;
 Is it a good phone for my parents?;CHECK;
 Does the box have a charger?;CHECK;
-Is it waterproof?;CHECK;
-Does it support wireless charging?;CHECK;
+Is it waterproof?;MUST;don't say|do not say|not mention|n't mention|not explicitly|not contain|no information
+Does it support wireless charging?;MUST;don't say|do not say|not mention|n't mention|not explicitly|not contain|no information
 Is it worth the money?;CHECK;

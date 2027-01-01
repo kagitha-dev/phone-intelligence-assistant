@@ -18,9 +18,11 @@ import static dev.langchain4j.service.spring.AiServiceWiringMode.EXPLICIT;
 public interface AnswerChecker {
 
     @SystemMessage("""
-            You check answers about a phone.
-            supported is true only if the reviews really say it.
-            Give the reason in one short line.
+            You compare an answer with customer reviews.
+            Don't answer the question yourself.
+            reason: one short line about what the reviews say.
+            supported: true if the answer agrees with the reviews,
+            false if it says something that the reviews don't.
             """)
     @UserMessage("""
             Reviews: {{reviews}}

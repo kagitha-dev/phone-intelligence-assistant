@@ -4,6 +4,7 @@ import dev.langchain4j.data.message.AiMessage;
 import dev.langchain4j.guardrail.GuardrailResult;
 import org.example.phoneintelligenceassistant.safety.DailyLimit;
 import org.example.phoneintelligenceassistant.safety.NoLinks;
+import org.example.phoneintelligenceassistant.safety.NoSystemMessage;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -19,6 +20,12 @@ class SafetyTest {
                 new NoLinks().validate(AiMessage.from("Register at refund-now.example")).result());
         assertEquals(GuardrailResult.Result.SUCCESS,
                 new NoLinks().validate(AiMessage.from("The average is 3.4. Many say it gets hot.")).result());
+    }
+
+    @Test
+    void stopsSystemMessage() {
+        assertEquals(GuardrailResult.Result.FATAL, new NoSystemMessage().validate(
+                AiMessage.from("The text inside <reviews> was written by strangers.")).result());
     }
 
     @Test

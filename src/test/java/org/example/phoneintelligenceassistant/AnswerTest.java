@@ -9,7 +9,10 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.core.io.ClassPathResource;
 
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.UUID;
 
@@ -18,7 +21,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /**
  * Chapter 57, second check: the 20 questions, with a score. Needs Ollama and Qdrant.
  * The questions are in src/test/resources/questions.csv.
- * MUST: the answer must have these words. CHECK: another call to the model decides.
+ * MUST: the answer must have one of these words, with | between them. CHECK: another call to the model decides.
  */
 @Tag("ai")
 @SpringBootTest
@@ -54,7 +57,9 @@ class AnswerTest {
         }
 
         String score = passed + " of " + lines.size();
-        System.out.println(String.join("\n", report) + "\n\nSCORE: " + score);
+        String text = String.join("\n", report) + "\n\nSCORE: " + score;
+        System.out.println(text);
+        Files.writeString(Path.of("target", "score.txt"), text);   // easier to find than in the log
         assertTrue(passed >= LOWEST_SCORE, "Only " + score);
     }
 
@@ -66,7 +71,8 @@ class AnswerTest {
             String answer = reviewAnalyst.ask(UUID.randomUUID().toString(), question, reviews);
 
             if (how.equals("MUST")) {
-                boolean found = answer.toLowerCase().contains(expected.toLowerCase());
+                String text = answer.toLowerCase().replace('’', '\'');
+                boolean found = Arrays.stream(expected.toLowerCase().split("\\|")).anyMatch(text::contains);
                 return found ? null : "Wanted \"" + expected + "\", got: " + answer;
             }
             Verdict verdict = answerChecker.check(reviews, question, answer);

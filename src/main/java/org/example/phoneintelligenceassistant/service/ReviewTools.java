@@ -2,6 +2,7 @@ package org.example.phoneintelligenceassistant.service;
 
 import dev.langchain4j.agent.tool.P;
 import dev.langchain4j.agent.tool.Tool;
+import dev.langchain4j.exception.ToolErrorVisibleToLlm;
 import org.example.phoneintelligenceassistant.model.Review;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.Resource;
@@ -37,10 +38,10 @@ public class ReviewTools {
     public long getReviewsCountByRating(@P("rating from 1 - 5") int rating) {
         System.out.println("Getting count of reviews for given rating " + rating);
 
-        // The model can ask for a rating of 7. LangChain4j sends this message back to it,
+        // The model can ask for a rating of 7. This message goes back to it,
         // and it usually corrects itself and asks again.
         if (rating < 1 || rating > 5) {
-            throw new IllegalArgumentException("Rating must be from 1 to 5");
+            throw ToolErrorVisibleToLlm.from("Rating must be from 1 to 5");
         }
 
         return Arrays.stream(reviews).filter(review -> review.rating() == rating).count();
