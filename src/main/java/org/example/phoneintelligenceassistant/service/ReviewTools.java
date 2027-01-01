@@ -23,7 +23,7 @@ public class ReviewTools {
     @Tool("Returns average of rating for all reviews")
     public double getAverageOfRatingsOfAllReviews() {
 
-        System.out.println("GEtting average of ratings for all reviews");
+        System.out.println("Getting average of ratings for all reviews");
         return Arrays.stream(reviews).mapToInt(Review::rating).average().orElse(0);
 
     }
@@ -31,6 +31,13 @@ public class ReviewTools {
     @Tool("Returns count of reviews that has a given rating")
     public long getReviewsCountByRating(@P("rating from 1 - 5") int rating) {
         System.out.println("Getting count of reviews for given rating " + rating);
+
+        // The model can ask for a rating of 7. LangChain4j sends this message back to it,
+        // and it usually corrects itself and asks again.
+        if (rating < 1 || rating > 5) {
+            throw new IllegalArgumentException("Rating must be from 1 to 5");
+        }
+
         return Arrays.stream(reviews).filter(review -> review.rating() == rating).count();
     }
 

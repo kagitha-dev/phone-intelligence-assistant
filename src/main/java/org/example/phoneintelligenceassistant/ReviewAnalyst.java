@@ -5,7 +5,6 @@ import dev.langchain4j.service.SystemMessage;
 import dev.langchain4j.service.UserMessage;
 import dev.langchain4j.service.V;
 import dev.langchain4j.service.spring.AiService;
-import org.example.phoneintelligenceassistant.model.ReviewAnswer;
 
 import java.util.List;
 
@@ -31,13 +30,4 @@ public interface ReviewAnalyst {
     String ask(@MemoryId String userId, @V("question") String question, @V("reviews") List<String> reviews);
 
 
-
-    @SystemMessage("""
-            You are phone review analyst
-            always RESPONSE BASED ON THE REVIEWS PROVIDED            
-            """)
-    @UserMessage("""
-            Reviews: {{reviews}}
-            """)
-    List<ReviewAnswer> analyzeReviews(@V("reviews") String reviews);
 }
